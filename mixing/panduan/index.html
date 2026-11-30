@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panduan Kalkulator Mixing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: instruksi kerja bengkel, langsung ke poin
+   IDEA: kartu SOP yang ditempel di ruang mixing
+   PICTURE: contoh gelas ukur 2100 HS dengan garis tuang 200/300/350 ml
+   COLOUR and TYPE: navy logo di atas putih; amber Base, cyan Hardener, pink Thinner; Barlow Condensed + Barlow
+   LAYOUT: satu kolom 760px, langkah bernomor, tabel rasio di akhir untuk dicetak */
+:root{color-scheme:light;--ink:#0d1b3e;--mut:#566078;--line:#dde1ec;--bg:#f3f5fa;--A:#d97706;--B:#0891b2;--T:#db2777}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:#fff;position:relative;padding:16px max(5vw,16px) 20px}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:linear-gradient(90deg,#14c8f0,#2f7cf0,#8a3cf0,#e21fb0,#ff2f5a,#ff8a1f)}
+header .in{max-width:760px;margin:0 auto}
+header img{height:clamp(64px,14vw,90px);width:auto;display:block}
+h1,h2,.big{font-family:"Barlow Condensed",Barlow,sans-serif}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:10px 0 4px;text-wrap:balance}
+.lead{color:var(--mut);margin:0}
+main{max-width:760px;margin:0 auto;padding:20px max(5vw,16px) 48px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.url{font-family:ui-monospace,monospace;font-size:14px;color:var(--mut);overflow-wrap:anywhere;margin-top:8px}
+section{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px 8px;margin:0 0 16px}
+h2{font-size:26px;line-height:1.1;margin:0 0 8px;display:flex;gap:10px;align-items:center}
+h2 .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:20px}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin:0 0 6px}
+.note{border-left:6px solid #f59e0b;background:#fff7e6;border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.warn{border-left:6px solid #dc2626;background:#fdecec;border-radius:10px;padding:12px 14px;margin:0 0 12px}
+.a{color:var(--A);font-weight:800}.b{color:var(--B);font-weight:800}.t{color:var(--T);font-weight:800}
+.ex{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center;margin:0 0 14px}
+.cup{position:relative;height:200px;border:3px solid #8a93a8;border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:#f6f7fb}
+.cup i{position:absolute;left:0;right:0}
+.steps{list-style:none;padding:0;margin:0}
+.steps li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.steps .big{display:block;font-size:30px;font-weight:800;line-height:1;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:13px;color:var(--mut);font-weight:600}
+tr.grp th{background:var(--ink);color:#fff;font-family:"Barlow Condensed",sans-serif;font-size:18px}
+td.r{white-space:nowrap;font-size:17px}
+small{color:var(--mut)}
+.tag{display:inline-block;font-size:12px;background:#ffedd5;color:#9a3412;border-radius:6px;padding:0 6px;font-weight:700}
+.preset{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 12px}
+.preset div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.preset b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:24px;color:var(--B);line-height:1.1}
+.scroll{overflow-x:auto}
+footer{color:var(--mut);font-size:14px;max-width:760px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+@media(max-width:600px){.ex{grid-template-columns:96px minmax(0,1fr)}.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}.stack tr.grp{padding:0}.stack td:not(:first-child)::before{content:attr(data-l) ": ";color:var(--mut);font-size:13px;font-weight:500}.stack tr.grp th{display:block}td.r{font-size:20px}}
+@media print{body{background:#fff;font-size:13px}section{break-inside:avoid;border:0;padding:0 0 8px}.cta{display:none}header::after{print-color-adjust:exact;-webkit-print-color-adjust:exact}tr.grp th{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<img src="../logo.jpg" alt="R&amp;D Paint House" width="640" height="254">
+<h1>Panduan Kalkulator Mixing Cat Belkote &amp; AXT</h1>
+<p class="lead">Untuk teknisi cat R&amp;D Paint House. Baca sekali, lalu pakai setiap kali mixing.</p>
+<div class="cta"><a class="btn" href="../">Buka kalkulator</a><a class="btn alt" href="#rasio">Tabel rasio semua produk</a></div>
+<div class="url">Link kalkulator: https://marsoedi.github.io/rdpainthouse/mixing/</div>
+</div></header>
+<main>
+
+<section>
+<h2><span class="n">1</span>Simpan di layar HP</h2>
+<ol>
+<li>Buka link kalkulator di Chrome (Android) atau Safari (iPhone).</li>
+<li>Android: ketuk menu titik tiga → <b>Tambahkan ke layar utama</b>. iPhone: ketuk tombol bagikan → <b>Tambah ke Layar Utama</b>.</li>
+<li>Setelah itu kalkulator bisa dibuka seperti aplikasi dari ikon di layar HP.</li>
+</ol>
+</section>
+
+<section>
+<h2><span class="n">2</span>Pilih produk</h2>
+<ul>
+<li>Di HP, ketuk kotak <b>Produk aktif … Ganti</b> untuk membuka daftar produk.</li>
+<li>Cara tercepat: ketik di kolom cari, misalnya <b>2100</b>, <b>4200</b>, <b>410</b>, <b>doff</b>, atau <b>epoxy</b>.</li>
+<li>Bisa juga saring dengan tombol brand (Semua / Belkote / AXT) dan kategori (Clear Coat, Primer/Epoxy, Basecoat/Color).</li>
+<li>Pastikan nama produk di bagian atas kalkulator sama persis dengan kaleng yang dipakai.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">3</span>Pilih cara hitung</h2>
+<p><b>Target Total (siap semprot)</b>: dipakai kalau sudah tahu butuh berapa ml campuran. Isi total ml, kalkulator membagi jadi Base, Hardener, dan Thinner.</p>
+<p><b>Input Base (A)</b>: dipakai kalau cat atau clear sudah terlanjur dituang. Isi ml Base yang ada di gelas, kalkulator menghitung Hardener, Thinner, dan totalnya.</p>
+<p>Tombol preset untuk ukuran panel (sekali ketuk):</p>
+<div class="preset">
+<div><b>100 ml</b>Spot repair</div><div><b>200 ml</b>Panel motor / spion</div><div><b>350 ml</b>Panel mobil / pintu / bumper</div>
+<div><b>500 ml</b>Full body motor</div><div><b>1.200 ml</b>½ body mobil</div><div><b>2.500 ml</b>Full body mobil</div>
+</div>
+<p>Tombol −50, −10, +10, +50 untuk menyesuaikan jumlah dengan cepat.</p>
+</section>
+
+<section>
+<h2><span class="n">4</span>Tuang berurutan di satu gelas ukur</h2>
+<p>Kalkulator menampilkan dua hal: <b>takaran satuan</b> (berapa ml tiap bahan) dan <b>garis tuang</b> (angka garis di gelas ukur yang harus dicapai). Saat menuang, ikuti angka garis tuang.</p>
+<p>Contoh: Belkote PU 2K Clear Coat 2100 HS (2 : 1 : 0,5), target 350 ml.</p>
+<div class="ex">
+<div class="cup" aria-hidden="true">
+<i style="bottom:0;height:50%;background:#fbbf24"></i>
+<i style="bottom:50%;height:25%;background:#22d3ee"></i>
+<i style="bottom:75%;height:12.5%;background:#f472b6"></i>
+</div>
+<ul class="steps">
+<li><span class="big a">200 ml</span><span>Langkah 1: tuang Base (A) sampai garis 200</span></li>
+<li><span class="big b">300 ml</span><span>Langkah 2: tambah Hardener (B) sampai garis 300 (+100 ml)</span></li>
+<li><span class="big t">350 ml</span><span>Langkah 3: tambah Thinner (T) sampai garis 350 (+50 ml)</span></li>
+</ul>
+</div>
+<ul>
+<li>Ketuk tiap langkah setelah selesai supaya tercentang dan tidak terlewat.</li>
+<li>Terakhir: aduk rata, saring, lalu siap semprot.</li>
+<li>Produk 1K (Clear Lack, Acrylic Primer, NC Color, AXT Basecoat) tidak pakai hardener, jadi hanya ada langkah Base dan Thinner.</li>
+</ul>
+<div class="warn"><b>Angka di kalkulator adalah ml (volume), bukan gram.</b> Kalau mixing pakai timbangan, jangan pakai angka ini karena berat Base, Hardener, dan Thinner berbeda. Pakai tabel <i>Mixing Ratio by Weight</i> resmi Belkote/AXT.</div>
+</section>
+
+<section>
+<h2><span class="n">5</span>Thinner dan mode kalibrasi</h2>
+<ul>
+<li>Beberapa produk punya slider thinner sesuai rentang TDS (misalnya 6300, 1K Clear Lack, PU Surfacer, AXT Basecoat).</li>
+<li><b>Clear 3000</b> dirancang tanpa thinner. Kalau terpaksa ditambah, maksimal 10% dari Base + Hardener.</li>
+<li>Tombol <b>Sesuaikan Rasio Thinner / Edit</b> hanya untuk kepala bengkel, untuk menyesuaikan dengan label kaleng atau spray gun. Teknisi jangan mengubah rasio tanpa izin.</li>
+<li>Kalau muncul tanda <b>Rasio disesuaikan</b> atau <b>Di luar rentang TDS</b>, tanyakan ke kepala bengkel atau ketuk <b>Kembalikan ke TDS</b>.</li>
+<li>Produk bertanda <span class="tag">Cek Label Kaleng / Editable</span> (Epoxy Filler 6061 dan PU Primer Clear): cocokkan dulu rasionya dengan label kaleng.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">6</span>Pilih reducer sesuai suhu bengkel</h2>
+<p>Ketuk suhu ruangan saat itu. Kalkulator menyarankan reducer dari daftar yang tercantum di TDS produk tersebut.</p>
+<ul>
+<li><b>&lt; 25°C (dingin / hujan)</b>: reducer cepat, AXT Express Reducer.</li>
+<li><b>25–30°C (normal)</b>: AXT Urethane Reducer atau Belkote Multipurpose Reducer.</li>
+<li><b>&gt; 30°C (panas / panel besar)</b>: Belkote PU Slow Dry Reducer. Untuk panel besar atau suhu sangat panas, PU Extra Slow Dry bila produk mengizinkan.</li>
+</ul>
+<p>Jangan pakai reducer yang tidak tercantum untuk produk itu.</p>
+</section>
+
+<section>
+<h2><span class="n">7</span>Timer flash-off dan pot life</h2>
+<ul>
+<li>Ketuk <b>Tes bunyi</b> sekali di awal kerja, pastikan volume HP menyala.</li>
+<li><b>Flash-off</b>: setelah selesai semprot satu lapis, ketuk 5, 7, atau 10 menit (lihat TDS di kartu timer). HP berbunyi saat siap untuk lapis berikutnya, dan nomor lapis naik otomatis.</li>
+<li><b>Pot life</b>: ketuk <b>Mulai pot life</b> begitu Base dan Hardener dicampur. Ada bunyi peringatan 10 menit sebelum habis.</li>
+<li>Kalau pot life sudah <b>HABIS</b>, campuran jangan dipakai. Buat campuran baru.</li>
+<li>Untuk produk yang pot life-nya tidak tercantum, isi jamnya sesuai label kaleng.</li>
+<li>Biarkan halaman kalkulator tetap terbuka. Kalau layar mati, hitungan waktu tetap benar tetapi bunyi bisa terlambat.</li>
+</ul>
+</section>
+
+<section>
+<h2><span class="n">8</span>Aturan khusus produk</h2>
+<ul>
+<li><b>8200 Doff</b>: aduk rata Base sebelum dicampur agar tingkat doff seragam. Jangan dipoles.</li>
+<li><b>6300 HS Hybrid</b>: thinner 10–35%, sesuaikan dengan suhu ruang dan tabel kaleng.</li>
+<li><b>Epoxy High Build</b>: siap amplas 3 jam, hasil terbaik didiamkan semalam.</li>
+<li><b>PU Primer Clear</b> (velg / stainless / galvanis): 1 lapis penuh merata, permukaan logam halus tidak perlu diamplas.</li>
+<li><b>AXT Basecoat</b>: sesuaikan persentase thinner untuk warna solid dan metallic/pearl agar efek partikel rata.</li>
+</ul>
+</section>
+
+<section id="rasio">
+<h2><span class="n">9</span>Tabel rasio volume semua produk</h2>
+<p>Urutan rasio: <span class="a">Base</span> : <span class="b">Hardener</span> : <span class="t">Thinner</span>. Angka dalam kurung adalah rentang thinner yang diizinkan.</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Produk</th><th>Rasio A : B : T</th><th>Reducer</th><th>Nozzle</th><th>Pot life</th></tr></thead>
+<tbody><tr class="grp"><th colspan="5">Clear Coat</th></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 2100 HS</td>
+<td class="r"><span class="a">2</span> : <span class="b">1</span> : <span class="t">0,5</span></td>
+<td>Belkote PU Slow Dry / Extra Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>2 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 3000</td>
+<td class="r"><span class="a">1</span> : <span class="b">1</span> : <span class="t">0 <small>(0–0,2)</small></span></td>
+<td>Tanpa thinner (atau maks. 10% Belkote PU Slow / Extra Slow Dry Reducer)</td><td>1.0–1.3 mm</td><td>±2 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 4100</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2</span></td>
+<td>Belkote Multipurpose Reducer (atau PU Slow Dry saat panas)</td><td>1.2–1.3 mm</td><td>7 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 4200</td>
+<td class="r"><span class="a">2</span> : <span class="b">1</span> : <span class="t">0,5</span></td>
+<td>Belkote PU Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>2 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 6300 HS Hybrid</td>
+<td class="r"><span class="a">2</span> : <span class="b">1</span> : <span class="t">1 <small>(0,3–1)</small></span></td>
+<td>Belkote PU Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>4 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 8200 Gloss</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">3</span></td>
+<td>Belkote PU Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>5 jam</td></tr><tr><td><b>Belkote</b> PU 2K Clear Coat 8200 Doff</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">3</span></td>
+<td>AXT Express Reducer / Belkote PU Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>5 jam</td></tr><tr><td><b>Belkote</b> 1K Clear Lack</td>
+<td class="r"><span class="a">1</span> : <span class="b">0</span> : <span class="t">0,8 <small>(0,5–1)</small></span></td>
+<td>Belkote Multipurpose Reducer / Thinner Acrylic</td><td>1.3–1.4 mm</td><td>1K, tanpa</td></tr><tr><td><b>AXT</b> MS Clear Coat 210</td>
+<td class="r"><span class="a">2</span> : <span class="b">1</span> : <span class="t">0,5</span></td>
+<td>AXT Urethane Reducer / Belkote PU Slow Dry Reducer</td><td>1.3–1.4 mm</td><td>cek label</td></tr><tr><td><b>AXT</b> MS Clear Coat 410</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2</span></td>
+<td>AXT Urethane Reducer</td><td>—</td><td>10 jam</td></tr><tr class="grp"><th colspan="5">Primer/Epoxy</th></tr><tr><td><b>Belkote</b> Epoxy 2K Primer Surfacer (High Build)</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2</span></td>
+<td>AXT Express Reducer</td><td>1.3–1.8 mm</td><td>4 jam</td></tr><tr><td><b>Belkote</b> PU 2K Surfacer (Grey &amp; White)</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2,5 <small>(2–3)</small></span></td>
+<td>AXT Express Reducer</td><td>1.3–1.4 mm</td><td>12 jam</td></tr><tr><td><b>Belkote</b> Epoxy Filler Surfacer (6061) <span class="tag">cek label</span></td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2</span></td>
+<td>AXT Express Reducer / Belkote Multipurpose Reducer</td><td>—</td><td>cek label</td></tr><tr><td><b>Belkote</b> PU 2K Primer Clear (Velg / Stainless / Galvanis) <span class="tag">cek label</span></td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2</span></td>
+<td>Belkote Multi Purpose / AXT Express / AXT Urethane Reducer</td><td>—</td><td>cek label</td></tr><tr><td><b>Belkote</b> 1K Acrylic Primer Surfacer (Grey / White)</td>
+<td class="r"><span class="a">1</span> : <span class="b">0</span> : <span class="t">1 <small>(0,8–1)</small></span></td>
+<td>Belkote Multipurpose Reducer</td><td>—</td><td>1K, tanpa</td></tr><tr><td><b>AXT</b> EP Primer Surfacer</td>
+<td class="r"><span class="a">4</span> : <span class="b">1</span> : <span class="t">2 <small>(1,5–2,5)</small></span></td>
+<td>AXT Express Reducer / PU Reducer</td><td>—</td><td>cek label</td></tr><tr class="grp"><th colspan="5">Basecoat/Color</th></tr><tr><td><b>Belkote</b> NC Color</td>
+<td class="r"><span class="a">1</span> : <span class="b">0</span> : <span class="t">1 <small>(0,8–1,2)</small></span></td>
+<td>Thinner NC / Belkote Multipurpose Reducer</td><td>1.3–1.5 mm (2–3 bar)</td><td>1K, tanpa</td></tr><tr><td><b>AXT</b> 1K Basecoat PU (Solid / Metallic / Pearl)</td>
+<td class="r"><span class="a">1</span> : <span class="b">0</span> : <span class="t">0,85 <small>(0,75–1)</small></span></td>
+<td>AXT Express / AXT Urethane / Belkote PU Slow Dry Reducer</td><td>—</td><td>1K, tanpa</td></tr></tbody>
+</table>
+</div>
+</section>
+
+<div class="note">Selalu cocokkan dengan label kaleng dan TDS terbaru dari Belkote/AXT. Kalau ada angka yang berbeda dengan kaleng, laporkan ke kepala bengkel.</div>
+</main>
+<footer>R&amp;D Paint House, Kupang · Automotive Paint &amp; Repaint Specialist</footer>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</body>
+</html>
