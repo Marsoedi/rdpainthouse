@@ -157,13 +157,13 @@ label.mat select{font-weight:500}
       <h2>Velg (2 ban)</h2>
       <div class="row2">
         <div><label class="f" for="vRing">Ukuran</label>
-          <select id="vRing"><option value="">Tidak cat velg</option><option value="14">Ring 14</option><option value="17">Ring 17</option></select></div>
+          <select id="vRing"><option value="">Tidak cat velg</option><option value="12">Ring 12 (Scoopy, Fazzio, Filano, Vespa)</option><option value="14">Ring 13–14 (Beat, Vario, PCX, NMAX, Aerox, ADV)</option><option value="15">Ring 15/14 (XMAX, Forza)</option><option value="17">Ring 17 (Supra, Vixion, CBR150, R15, MT15)</option><option value="17L">Ring 17 lebar (Ninja 250, R25, CBR250, MT25)</option><option value="moge">Moge (Harley, di atas 600cc)</option></select></div>
         <div><label class="f" for="vWarna">Warna</label>
           <select id="vWarna"><option value="std">Standar (putih/hitam/silver)</option><option value="candy">Candy</option><option value="chrome">Black / silver chrome</option></select></div>
         <div><label class="f" for="vKond">Kondisi velg</label>
           <select id="vKond"><option value="ori">Original (belum pernah dicat)</option><option value="rep">Bekas repaint</option></select></div>
         <div><label class="f">&nbsp;</label>
-          <div class="sub" style="margin:0"><label><input type="checkbox" id="vRem"> Pakai remover</label></div></div>
+          <div class="sub" style="margin:0"><label><input type="checkbox" id="vRem"> Pakai remover</label><br><label><input type="checkbox" id="vRuji"> Velg jari-jari (ruji)</label></div></div>
       </div>
     </div>
 
@@ -339,7 +339,15 @@ const KELAS=[
   {id:'pb',n:'Cat per bagian body',p:{dp:1000000,pr:1500000},q:1,halus:1},
   {id:'pbr',n:'Cat per bagian body + repair',p:{dp:1500000,pr:2200000},q:1,halus:1}]}
 ];
-const VELG={'14':{std:350000,candy:450000,chrome:700000,rem:150000},'17':{std:400000,candy:500000,chrome:800000,rem:250000}};
+/* Harga velg motor per pasang (depan + belakang). chrome:null = survei / konfirmasi tim. */
+const VELG={
+  '12':{n:'ring 12',std:300000,candy:400000,chrome:600000,rem:150000},
+  '14':{n:'ring 13–14',std:350000,candy:450000,chrome:700000,rem:150000},
+  '15':{n:'ring 15/14',std:450000,candy:550000,chrome:900000,rem:250000},
+  '17':{n:'ring 17',std:400000,candy:500000,chrome:800000,rem:250000},
+  '17L':{n:'ring 17 lebar',std:500000,candy:650000,chrome:1000000,rem:300000},
+  'moge':{n:'moge',std:800000,candy:1000000,chrome:null,rem:400000}};
+const VELG_RUJI=150000;
 const WNAMA={std:'warna standar',candy:'candy',chrome:'black/silver chrome'};
 const CNAMA={dp:'Dana Pelajar / Ekonomis',pr:'Premium'};
 const CBAHAN={dp:'Clear Belkote 4200',pr:'Clear Belkote 2100 HS'};
@@ -473,8 +481,10 @@ function hitung(){
     if(it.ex&&s.ex){total+=it.ex.p;lines.push({n:it.ex.n,v:it.ex.p,s:1})}
   }
   const ring=$('vRing').value,vb=VELG[ring];let velg=false;
-  if(vb){const w=$('vWarna').value;total+=vb[w];velg=true;
-    lines.push({n:`Velg ring ${ring} ${WNAMA[w]} (2 ban)`,v:vb[w]});
+  if(vb){const w=$('vWarna').value;velg=true;
+    if(vb[w]==null)lines.push({n:`Velg ${vb.n} ${WNAMA[w]} (2 ban)`,t:'Survei / konfirmasi tim'});
+    else{total+=vb[w];lines.push({n:`Velg ${vb.n} ${WNAMA[w]} (2 ban)`,v:vb[w]})}
+    if($('vRuji').checked){total+=VELG_RUJI;lines.push({n:'Velg jari-jari (bongkar ruji)',v:VELG_RUJI,s:1})}
     if($('vRem').checked){total+=vb.rem;lines.push({n:'Remover velg',v:vb.rem,s:1})}}
   const sub=total;let d=Math.min(digits($('disk').value),sub);
   let est='-';
@@ -582,7 +592,7 @@ $('items').addEventListener('click',e=>{
 });
 for(const id of ['nama','motor','nopol','nowa','catatan'])$(id).addEventListener('input',render);
 $('disk').addEventListener('input',()=>{const v=digits($('disk').value);$('disk').value=v?String(v).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';render()});
-for(const id of ['vRing','vWarna','vKond','vRem','dp'])$(id).addEventListener('change',()=>{drawItems();render()});
+for(const id of ['vRing','vWarna','vKond','vRem','vRuji','dp'])$(id).addEventListener('change',()=>{drawItems();render()});
 function siapKirim(){
   const r=hitung();
   if(!r.lines.length)return 'Belum ada item yang dipilih.';
@@ -599,7 +609,7 @@ $('copy').addEventListener('click',async()=>{
   catch(err){$('txt').style.display='block';$('txt').focus();$('txt').select();$('msg').textContent='Salin otomatis tidak didukung di sini. Teks sudah dipilih, salin manual dari kotak di bawah.'}
   clearTimeout(flash.t);flash.t=setTimeout(()=>{$('msg').textContent=''},5000);
 });
-$('reset').addEventListener('click',()=>{sel={};motorRec=null;motorNama='';$('mBrand').value='';fillModels();mInfo();$('nama').value='';$('motor').value='';$('nopol').value='';$('nowa').value='';$('catatan').value='';$('dp').value='50';newNo();$('disk').value='';$('vRing').value='';$('vRem').checked=false;$('txt').style.display='none';all()});
+$('reset').addEventListener('click',()=>{sel={};motorRec=null;motorNama='';$('mBrand').value='';fillModels();mInfo();$('nama').value='';$('motor').value='';$('nopol').value='';$('nowa').value='';$('catatan').value='';$('dp').value='50';newNo();$('disk').value='';$('vRing').value='';$('vRem').checked=false;$('vRuji').checked=false;$('txt').style.display='none';all()});
 newNo();all();
 }
 </script>

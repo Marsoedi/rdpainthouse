@@ -254,6 +254,37 @@ var DEFAULT_TPL={
 est:'*R&D PAINT HOUSE – KUPANG*\n_Estimasi Pengecatan Mobil_\nNo. {no} · {tanggal}\n\nYth. Bapak/Ibu *{nama}*,\n\nBerikut estimasi pengecatan kendaraan Anda:\n\nMobil: *{mobil}*\nKategori: {kategori}\nWarna: {warna}\n{nopol}\n\n{rincian}\n\n_Harga dapat menyesuaikan hasil pemeriksaan kondisi kendaraan._\n\nTerima kasih telah mempercayakan perawatan kendaraan Anda kepada R&D Paint House.\n\n{sales}\nR&D Paint House · WA {wa_toko}',
 fin:'*R&D PAINT HOUSE – KUPANG*\n*KONFIRMASI HARGA FINAL*\nNo. {no} · {tanggal}\n\nYth. Bapak/Ibu *{nama}*,\n\nBerikut harga final pengecatan kendaraan Anda yang telah dikonfirmasi:\n\nMobil: *{mobil}*\nKategori: {kategori}\nWarna: {warna}\n{nopol}\n\n{rincian}\n\nSilakan balas pesan ini untuk menjadwalkan pengerjaan.\n\nTerima kasih telah mempercayakan perawatan kendaraan Anda kepada R&D Paint House.\n\n{sales}\nR&D Paint House · WA {wa_toko}'
 };
+/* ===== VELG MOBIL: harga per velg & paket 4 velg (ubah di sini saja) ===== */
+var VELG_RING=[
+  {k:'14',n:'Ring 13–14',pcs:300000,pkg:1100000,rem:100000},
+  {k:'15',n:'Ring 15',pcs:350000,pkg:1300000,rem:100000},
+  {k:'16',n:'Ring 16',pcs:400000,pkg:1500000,rem:100000},
+  {k:'17',n:'Ring 17',pcs:450000,pkg:1700000,rem:150000},
+  {k:'18',n:'Ring 18',pcs:550000,pkg:2100000,rem:150000},
+  {k:'19',n:'Ring 19',pcs:650000,pkg:2500000,rem:200000},
+  {k:'20',n:'Ring 20',pcs:750000,pkg:2900000,rem:200000},
+  {k:'22',n:'Ring 21–22',pcs:null,pkg:null,rem:200000}];
+var VELG_FIN=[{k:'std',n:'Standar',d:'Solid / metalik'},{k:'candy',n:'Candy',d:'+150rb per velg'},{k:'chrome',n:'Chrome',d:'2× harga standar'}];
+var VELG_ADD={candy:150000,twotone:100000,ban:50000,repair:100000};
+var VELG_MAX=5;
+function newVelg(){return{qty:0,ring:'',fin:'std',rem:false,tt:false,ban:false,rep:0}}
+function velgRing(k){for(var i=0;i<VELG_RING.length;i++)if(VELG_RING[i].k===k)return VELG_RING[i];return null}
+function velgBase(r,q){if(!r||r.pcs==null)return null;return q===4&&r.pkg?r.pkg:r.pcs*q}
+function velgLines(d){
+  var v=d.velg,out=[];if(!v||!v.qty)return out;
+  var r=velgRing(v.ring),q=v.qty,fin=v.fin||'std';
+  if(!r){out.push({id:'velg',name:'Cat velg (pilih ukuran ring)',unitLabel:'velg',txt:'Cat '+q+' velg (ukuran ring menyusul)',qty:q,unit:null,sub:null,pos:[],velg:1});return out}
+  var base=velgBase(r,q),fn=fin==='candy'?' candy':(fin==='chrome'?' chrome':'');
+  var sub=base==null?null:(fin==='chrome'?base*2:base+(fin==='candy'?VELG_ADD.candy*q:0));
+  var paket=q===4&&r.pkg&&base!=null;
+  out.push({id:'velg',name:'Cat velg '+r.n.toLowerCase()+fn+(paket?' · paket 4 velg':''),unitLabel:'velg '+r.n.toLowerCase()+fn,txt:'Cat '+q+' velg '+r.n.toLowerCase()+(fn?' warna'+fn:'')+(paket?' (paket 4 velg)':''),qty:q,unit:sub==null?null:Math.round(sub/q),sub:sub,pos:[],velg:1});
+  function add(id,nm,u,n){n=n||q;out.push({id:id,name:nm,unitLabel:nm.toLowerCase(),txt:nm+(n>1?' ('+n+' velg)':''),qty:n,unit:u,sub:u*n,pos:[],velg:1})}
+  if(v.tt)add('velgTt','Two-tone / lis velg',VELG_ADD.twotone);
+  if(v.rem)add('velgRem','Remover velg bekas cat',r.rem);
+  if(v.rep>0)add('velgRep','Repair baret/penyok ringan velg',VELG_ADD.repair,Math.min(v.rep,q));
+  if(v.ban)add('velgBan','Lepas-pasang ban + balancing',VELG_ADD.ban);
+  return out;
+}
 function P(id,name,unit,icon,a,pos,max){return{id:id,name:name,unit:unit,icon:icon,prices:{S:a[0],M:a[1],L:a[2],XL:a[3]},pos:pos||[],max:max||1}}
 function masterModels(){return MASTER.map(function(r){return{b:r[0],m:r[1],s:r[2],sv:!!r[3],n:r[4],st:r[5]}})}
 function defaultSettings(){return{
@@ -277,7 +308,7 @@ function defaultSettings(){return{
 }}
 function newDraft(){return{id:null,customer:'',wa:'',plate:'',brand:'',model:'',size:'',survey:false,unreg:false,carNote:'',estSize:'',year:'',color:'',colorOther:'',
   lines:{},others:[],std:true,dent:{on:false,nominal:250000,qty:1},special:{on:false,pct:20},blend:{on:false,amount:''},heavy:{on:false,note:'',amount:''},
-  coating:{want:null,pkg:null},disc:{type:'none',pct:0,nom:''}}}
+  coating:{want:null,pkg:null},disc:{type:'none',pct:0,nom:''},velg:newVelg()}}
 function sizeName(k){for(var i=0;i<SIZES.length;i++)if(SIZES[i].k===k)return SIZES[i].n;return '-'}
 function roundK(x){return Math.round(x/1000)*1000}
 function rp(n){n=Math.round(+n||0);var neg=n<0;var s=String(Math.abs(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');return (neg?'-':'')+'Rp'+s}
@@ -322,7 +353,9 @@ function compute(d,s){
   (d.others||[]).forEach(function(o){var pr=toNum(o.price);var q=Math.max(1,toNum(o.qty)||1);var nm=(o.name||'').trim();if(!nm||!pr)return;
     r.lines.push({id:'other',name:nm,unitLabel:nm.toLowerCase(),qty:q,unit:pr,sub:pr*q,pos:[],manual:true});r.paintSub+=pr*q});
   if(r.unpriced)r.pending.push('harga panel (menunggu survei)');
-  if(d.special.on){var pc=+d.special.pct||0;r.extras.push({key:'special',label:'Warna khusus '+pc+'%',amount:roundK(r.paintSub*pc/100),detail:pc+'% × '+rp(r.paintSub)})}
+  var panelSub=r.paintSub;
+  velgLines(d).forEach(function(l){r.lines.push(l);if(l.sub==null){r.pending.push('harga cat velg (survei / pilih ring)')}else r.paintSub+=l.sub});
+  if(d.special.on){var pc=+d.special.pct||0;r.extras.push({key:'special',label:'Warna khusus '+pc+'%',amount:roundK(panelSub*pc/100),detail:pc+'% × '+rp(panelSub)+' (panel body)'})}
   if(d.dent.on){var q=Math.max(1,+d.dent.qty||1),nom=toNum(d.dent.nominal);r.extras.push({key:'dent',label:'Penyok/dempul '+q+' panel',amount:nom*q,detail:q+' × '+rp(nom)})}
   if(d.blend.on){var b=toNum(d.blend.amount);r.extras.push(b?{key:'blend',label:'Blending warna',amount:b,detail:'Nominal dari teknisi'}:{key:'blend',label:'Blending warna',amount:null,detail:'Menunggu konfirmasi teknisi'});if(!b)r.pending.push('blending warna')}
   if(d.heavy.on){var h=toNum(d.heavy.amount),nt=(d.heavy.note||'').trim();r.extras.push({key:'heavy',label:'Kerusakan berat'+(nt?' ('+nt+')':''),amount:h||null,detail:h?'Harga setelah survei':'Wajib survei – harga menyusul'});if(!h)r.pending.push('perbaikan kerusakan berat (wajib survei)')}
@@ -342,7 +375,8 @@ function rincianText(c,kind,hide){
   var L=['*Rincian Pekerjaan:*'];
   c.lines.forEach(function(l){
     var amt=hide?'':(l.sub==null?': _harga setelah survei_':': '+rp(l.sub));
-    if(l.manual)L.push('• Cat '+l.unitLabel+(l.qty>1?' ('+l.qty+' bh'+(hide?'':' × '+rp(l.unit))+')':'')+amt);
+    if(l.txt)L.push('• '+l.txt+amt);
+    else if(l.manual)L.push('• Cat '+l.unitLabel+(l.qty>1?' ('+l.qty+' bh'+(hide?'':' × '+rp(l.unit))+')':'')+amt);
     else{L.push('• Cat '+l.qty+' '+l.unitLabel+amt);if(l.pos.length)L.push('   _'+l.pos.join(', ').toLowerCase()+'_')}
   });
   if(hide){
@@ -390,7 +424,7 @@ let S=load(K.set);
 if(!S||!S.panels){S=defaultSettings()}else{if(!(S.v>=2)){S.models=masterModels();S.masterVersion=MASTER_VERSION;S.v=2;S.priceLog=S.priceLog||[];store(K.draft,null);store(K.set,S)}const d=defaultSettings();for(const k in d)if(!(k in S))S[k]=d[k];if(!S.templates.est)S.templates.est=DEFAULT_TPL.est;if(!S.templates.fin)S.templates.fin=DEFAULT_TPL.fin}
 let Q=load(K.q);
 let salesName=load(K.sales)||'';
-let D=load(K.draft);if(D&&!('unreg' in D))D=null;
+let D=load(K.draft);if(D&&!('unreg' in D))D=null;if(D&&!D.velg)D.velg=newVelg();
 const ui={view:'home',step:1,detail:null,admin:false,tab:'penawaran',hq:'',hs:'Semua',carQ:'',showErr:false,custErr:false,dirty:false,pq:'',mq:'',mbrand:'Toyota',mflt:'all',brandPick:'',mfilter:'',allBrands:false};
 let dl=null;
 
@@ -621,9 +655,26 @@ function step2(){
   });
   h+='<div class="prow '+(D.others.length?'on':'')+'"><div class="main"><div class="ic">'+carSvg('other')+'</div><div><b>Bagian lain</b><span class="pr">Spion, spoiler, dll · harga manual</span></div><button class="chip sm" data-act="addOther">+ Tambah</button></div>';
   if(D.others.length){h+='<div class="pos" style="display:grid;gap:10px">'+D.others.map((o,i)=>'<div class="other"><div class="chips">'+['Spion','Spoiler','Handle pintu','Lis / garnish','Bak pickup','Tutup tangki'].map(n=>'<button class="chip sm '+(o.name===n?'on':'')+'" data-act="otherName" data-i="'+i+'" data-n="'+n+'">'+n+'</button>').join('')+'</div><div class="row"><label class="field"><span>Nama bagian</span><input class="inp" data-f="other.'+i+'.name" value="'+esc(o.name)+'" placeholder="Nama bagian"></label><label class="field"><span>Jumlah</span><input class="inp" data-f="other.'+i+'.qty" value="'+esc(o.qty)+'" inputmode="numeric"></label><button class="xbtn" data-act="delOther" data-i="'+i+'" aria-label="Hapus">×</button></div><label class="field"><span>Harga per bagian (Rp)</span><input class="inp num" data-f="other.'+i+'.price" data-money="1" value="'+(toNum(o.price)?rp(o.price).replace('Rp',''):'')+'" inputmode="numeric" placeholder="contoh: 250.000"></label></div>').join('')+'</div>'}
-  h+='</div></div>';
-  if(ui.showErr&&!c.lines.length)h+='<p class="err">Pilih minimal 1 panel. Untuk bagian lain, isi nama dan harganya.</p>';
+  h+='</div>';
+  h+=velgCard();
+  h+='</div>';
+  if(ui.showErr&&!c.lines.length)h+='<p class="err">Pilih minimal 1 panel atau velg. Untuk bagian lain, isi nama dan harganya.</p>';
   return h;
+}
+function velgCard(){
+  const v=D.velg||(D.velg=newVelg());const ls=velgLines(D);const tot=ls.reduce((a,l)=>a+(l.sub||0),0);const r=velgRing(v.ring);
+  let h='<div class="prow '+(v.qty?'on':'')+'"><div class="main"><div class="ic">'+carSvg('other')+'</div><div><b>Cat velg</b><span class="pr">Harga per ukuran ring · paket 4 velg lebih hemat</span></div>'+
+  '<div class="stepper"><button data-act="vDec" aria-label="Kurangi velg" '+(v.qty?'':'disabled')+'>−</button><output aria-live="polite">'+v.qty+'</output><button class="plus" data-act="vInc" aria-label="Tambah velg" '+(v.qty>=VELG_MAX?'disabled':'')+'>+</button></div></div>';
+  if(!v.qty)return h+'</div>';
+  h+='<div class="pos" style="display:grid;gap:10px">';
+  h+='<div class="field"><span>Ukuran ring</span><div class="chips">'+VELG_RING.map(x=>'<button class="chip sm '+(v.ring===x.k?'on':'')+'" data-act="vRing" data-k="'+x.k+'">'+x.n.replace('Ring ','R')+'</button>').join('')+'</div></div>';
+  if(r)h+='<p class="tiny mute">'+(r.pcs==null?r.n+': harga setelah survei.':r.n+': '+rp(r.pcs)+' per velg · paket 4 velg '+rp(r.pkg))+'</p>';
+  h+='<div class="field"><span>Jenis warna</span><div class="chips">'+VELG_FIN.map(x=>'<button class="chip sm '+(v.fin===x.k?'on':'')+'" data-act="vFin" data-k="'+x.k+'">'+x.n+' <span class="tiny mute">'+x.d+'</span></button>').join('')+'</div></div>';
+  const tg=(k,n,d)=>'<button class="chip sm '+(v[k]?'on':'')+'" data-act="vTog" data-k="'+k+'">'+n+' <span class="tiny mute">'+d+'</span></button>';
+  h+='<div class="field"><span>Tambahan</span><div class="chips">'+tg('rem','Remover','bekas cat, '+(r?short(r.rem):'100–200rb')+'/velg')+tg('tt','Two-tone / lis','+100rb/velg')+tg('ban','Lepas-pasang ban + balancing','+50rb/velg')+'</div></div>';
+  h+='<div class="toggle"><span class="small" style="font-weight:700">Velg perlu repair baret/penyok ringan <span class="tiny mute">(mulai 100rb/velg)</span></span><div class="stepper"><button data-act="vRep" data-d="-1" '+(v.rep>0?'':'disabled')+'>−</button><output>'+v.rep+'</output><button class="plus" data-act="vRep" data-d="1" '+(v.rep>=v.qty?'disabled':'')+'>+</button></div></div>';
+  h+='<div class="sub num"><span>'+(r?v.qty+' velg · '+esc(r.n):'Pilih ukuran ring')+'</span><span>'+(r&&r.pcs!=null?rp(tot):'Survei')+'</span></div>';
+  return h+'</div></div>';
 }
 function optCard(key,on,title,desc,amt,body){
   return '<div class="opt '+(on?'on':'')+'"><button class="head" data-act="opt" data-k="'+key+'" aria-pressed="'+on+'"><span class="box">'+(on?ICON.check:'')+'</span><span><b>'+title+'</b><span class="d">'+desc+'</span></span><span class="amt num">'+(amt||'')+'</span></button>'+(on&&body?body:'')+'</div>';
@@ -774,6 +825,9 @@ function vPrices(){
   h+='<div class="card"><div class="sizebar" style="margin-bottom:8px"><h3>Cat per panel</h3>'+officialBadge()+'</div><table class="ptbl"><thead><tr><th>Panel</th>'+PRICED.map(k=>'<th>'+(k==='XL'?'XL':sizeName(k))+'</th>').join('')+'</tr></thead><tbody>'+
   S.panels.map(p=>'<tr><td>'+esc(p.name)+'</td>'+PRICED.map(k=>'<td>'+short(p.prices[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table><p class="tiny mute" style="margin-top:8px">rb = ribu, jt = juta. Kategori Special dan mobil wajib survei: harga setelah survei.</p></div>';
   h+='<div class="card" style="display:grid;gap:8px"><h3>Biaya tambahan</h3><table class="tbl"><tbody><tr><td>Penyok / dempul ringan</td><td>'+short(S.dentOptions[0])+'–'+short(S.dentOptions[S.dentOptions.length-1])+' /panel</td></tr><tr><td>Warna khusus</td><td>+'+S.specialOptions[0]+'–'+S.specialOptions[S.specialOptions.length-1]+'%</td></tr><tr><td>Blending</td><td>Konfirmasi teknisi</td></tr><tr><td>Karat, retak, kerusakan berat</td><td>Setelah survei</td></tr><tr><td>Spion, spoiler, bagian kecil</td><td>Harga manual</td></tr></tbody></table></div>';
+  h+='<div class="card" style="display:grid;gap:8px"><h3>Cat velg mobil</h3><table class="ptbl"><thead><tr><th>Ring</th><th>Per velg</th><th>Paket 4 velg</th><th>Remover</th></tr></thead><tbody>'+
+  VELG_RING.map(r=>'<tr><td>'+r.n+'</td><td>'+(r.pcs==null?'Survei':short(r.pcs))+'</td><td>'+(r.pkg==null?'Survei':short(r.pkg))+'</td><td>'+short(r.rem)+'</td></tr>').join('')+'</tbody></table>'+
+  '<table class="tbl"><tbody><tr><td>Candy</td><td>+150rb /velg</td></tr><tr><td>Chrome</td><td>2× harga standar</td></tr><tr><td>Two-tone / lis</td><td>+100rb /velg</td></tr><tr><td>Repair baret/penyok ringan</td><td>mulai 100rb /velg</td></tr><tr><td>Lepas-pasang ban + balancing</td><td>+50rb /velg</td></tr></tbody></table><p class="tiny mute">Harga velg sama untuk semua kategori mobil.</p></div>';
   h+='<div class="card" style="display:grid;gap:8px"><h3>Ceramic coating</h3>'+(S.coating.length?'<table class="tbl"><tbody>'+S.coating.map(c=>'<tr><td>'+esc(c.name)+(c.note?'<span class="sm">'+esc(c.note)+'</span>':'')+'</td><td>'+(toNum(c.price)?rp(c.price):'Menyusul')+'</td></tr>').join('')+'</tbody></table>':'<p class="small mute">Paket belum diisi Admin.</p>')+'</div>';
   h+='<div class="card" style="display:grid;gap:10px"><h3>Kategori mobil ('+S.models.length+' model)</h3><input class="inp" data-f="pq" id="pq" value="'+esc(ui.pq)+'" placeholder="Cari merek atau model" inputmode="search"><div id="plist">'+modelGroups()+'</div></div></main>';
   return h;
@@ -922,7 +976,8 @@ const ACT={
  prev:()=>{if(ui.step>1){ui.step--;ui.showErr=false;render();window.scrollTo(0,0)}else go('home')},
  next:()=>{
    if(ui.step===1&&Object.keys(errs1()).length){ui.showErr=true;render();toast(hasCar(D)||D.unreg?'Pilih warna kendaraan':'Pilih merek dan model mobil');return}
-   if(ui.step===2&&!compute(D,S).lines.length){ui.showErr=true;render();toast('Pilih minimal 1 panel');return}
+   if(ui.step===2&&D.velg&&D.velg.qty&&!D.velg.ring){toast('Pilih ukuran ring velg');return}
+   if(ui.step===2&&!compute(D,S).lines.length){ui.showErr=true;render();toast('Pilih minimal 1 panel atau velg');return}
    if(ui.step===2){const u=Math.max(1,unitCount(D));if(D.dent.qty>u)D.dent.qty=u}
    ui.step++;ui.showErr=false;saveD();render();window.scrollTo(0,0)},
  pickCar:t=>{const m=S.models[+t.dataset.i];Object.assign(D,{brand:m.b,model:m.m,size:m.s,survey:!!m.sv||m.s==='SP',carNote:m.n||'',unreg:false,estSize:''});ui.brandPick=m.b;ui.carQ='';ui.mfilter='';
@@ -943,6 +998,12 @@ const ACT={
    if(p.pos&&p.pos.length){const nx=p.pos.find(x=>l.pos.indexOf(x)<0);if(nx)l.pos.push(nx);l.qty=l.pos.length}else l.qty++;changed();render()},
  dec:t=>{const l=D.lines[t.dataset.p];if(!l||!l.qty)return;if(l.pos.length){l.pos.pop();l.qty=l.pos.length}else l.qty--;if(!l.qty)delete D.lines[t.dataset.p];changed();render()},
  pos:t=>{const p=S.panels.find(x=>x.id===t.dataset.p);const l=D.lines[p.id];const ps=t.dataset.ps;const i=l.pos.indexOf(ps);if(i>=0)l.pos.splice(i,1);else l.pos.push(ps);l.pos.sort((a,b)=>p.pos.indexOf(a)-p.pos.indexOf(b));l.qty=l.pos.length;if(!l.qty)delete D.lines[p.id];changed();render()},
+ vInc:()=>{const v=D.velg||(D.velg=newVelg());if(v.qty>=VELG_MAX)return;v.qty=v.qty?v.qty+1:4;if(v.qty>VELG_MAX)v.qty=VELG_MAX;changed();render()},
+ vDec:()=>{const v=D.velg||(D.velg=newVelg());if(!v.qty)return;v.qty--;if(v.rep>v.qty)v.rep=v.qty;if(!v.qty)D.velg=newVelg();changed();render()},
+ vRing:t=>{D.velg.ring=t.dataset.k;changed();render()},
+ vFin:t=>{D.velg.fin=t.dataset.k;changed();render()},
+ vTog:t=>{const k=t.dataset.k;D.velg[k]=!D.velg[k];changed();render()},
+ vRep:t=>{const v=D.velg;v.rep=Math.min(v.qty,Math.max(0,(v.rep||0)+ +t.dataset.d));changed();render()},
  addOther:()=>{D.others.push({name:'',qty:1,price:''});changed();render()},
  delOther:t=>{D.others.splice(+t.dataset.i,1);changed();render()},
  otherName:t=>{D.others[+t.dataset.i].name=t.dataset.n;changed();render()},
@@ -972,7 +1033,7 @@ const ACT={
  askApproveRec:t=>{const r=Q.find(q=>q.id===t.dataset.id);setStatus(r,'Menunggu Konfirmasi');toast('Menunggu persetujuan Owner');render()},
  finalInfo:()=>toast('Aktif setelah Owner menyetujui harga di menu Admin'),
  open:t=>{ui.detail=t.dataset.id;go('detail')},
- revise:t=>{const r=Q.find(q=>q.id===t.dataset.id);D=clone(r.draft);D.id=r.id;ui.step=2;ui.showErr=false;ui.dirty=false;saveD();go('baru')},
+ revise:t=>{const r=Q.find(q=>q.id===t.dataset.id);D=clone(r.draft);D.id=r.id;if(!D.velg)D.velg=newVelg();ui.step=2;ui.showErr=false;ui.dirty=false;saveD();go('baru')},
  approve:t=>{const r=Q.find(q=>q.id===t.dataset.id);if(r.calc.unpriced){toast('Isi harga hasil survei dulu: tekan Revisi');return}r.approved={at:Date.now()};setStatus(r,'Harga Disetujui','Owner');toast('Harga disetujui · template final aktif');render()},
  hs:t=>{ui.hs=t.dataset.s;render()},
  exportCsv:()=>exportCsv(),
