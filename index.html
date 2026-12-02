@@ -50,6 +50,11 @@ input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid 
 .ih .n{flex:1}
 .ih .p{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
 .tag{font-size:12px;color:var(--red);font-weight:600;margin-left:4px}
+.dlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.dlist li b{font-weight:600}
+.dlist li>span:last-child{white-space:nowrap;display:flex;align-items:center}
+.dlist button{border:0;background:none;font-size:22px;line-height:1;color:var(--mut);cursor:pointer;min-width:36px;min-height:36px}
 .sub{margin:6px 0 0 32px;display:flex;flex-wrap:wrap;gap:8px 16px;font-size:15px;color:var(--mut)}
 .sub label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
 .sub input[type=checkbox]{width:20px;height:20px;accent-color:var(--red)}
@@ -165,6 +170,18 @@ label.mat select{font-weight:500}
         <div><label class="f">&nbsp;</label>
           <div class="sub" style="margin:0"><label><input type="checkbox" id="vRem"> Pakai remover</label><br><label><input type="checkbox" id="vRuji"> Velg jari-jari (ruji)</label></div></div>
       </div>
+    </div>
+
+    <div class="card sec">
+      <h2>Tambahan cat mixing Doyeng</h2>
+      <p class="contoh" style="margin-top:0">Kalau customer mau tambahan cat mixing Doyeng: pilih warna, ukuran, dan jumlah, lalu tekan Tambah cat. Harga langsung masuk ke total.</p>
+      <div class="row2">
+        <div class="full"><label class="f" for="dWarna">Warna</label><select id="dWarna"><option value="">Pilih warna</option></select></div>
+        <div><label class="f" for="dUk">Ukuran</label><select id="dUk" disabled><option value="">Pilih warna dulu</option></select></div>
+        <div><label class="f" for="dQty">Jumlah</label><input type="number" id="dQty" min="1" max="20" value="1" inputmode="numeric"></div>
+        <div class="full"><button type="button" class="btn sec2" id="dAdd" style="width:100%" disabled>Tambah cat</button></div>
+      </div>
+      <ul class="dlist" id="dList"></ul>
     </div>
 
     <div class="card sec">
@@ -348,6 +365,10 @@ const VELG={
   '17L':{n:'ring 17 lebar',std:500000,candy:650000,chrome:1000000,rem:300000},
   'moge':{n:'moge',std:800000,candy:1000000,chrome:null,rem:400000}};
 const VELG_RUJI=150000;
+/* Harga cat mixing Doyeng (sama dengan aplikasi jual cat /jual/). Format p: [100 ml, 250 ml, 500 ml], 0 = tidak tersedia. */
+const DOY=[{"n":"Alien Blue","p":[180000,320000,460000]},{"n":"Alien Green","p":[165000,300000,420000]},{"n":"Almon Jade","p":[185000,335000,480000]},{"n":"Anodize Brown","p":[0,175000,245000]},{"n":"Anodize Gold","p":[0,175000,245000]},{"n":"Anodize Silver","p":[0,175000,245000]},{"n":"Aquamarine Blue","p":[0,245000,385000]},{"n":"Azurblau","p":[105000,245000,345000]},{"n":"Azzuro Black","p":[135000,295000,475000]},{"n":"Black Chrome","p":[200000,405000,700000]},{"n":"Black Puring","p":[190000,340000,485000]},{"n":"Blue Bugatti Solid","p":[105000,160000,255000]},{"n":"Bunglon Black to Red","p":[420000,635000,0]},{"n":"Bunglon Dragon Purple","p":[330000,680000,0]},{"n":"Bunglon Goblin","p":[325000,650000,0]},{"n":"Bunglon Jungle Blue","p":[325000,650000,0]},{"n":"Bunglon Love Bird","p":[330000,680000,0]},{"n":"Bunglon Love Girl","p":[325000,650000,0]},{"n":"Bunglon Rainbow Spark","p":[325000,650000,0]},{"n":"Bunglon Silver Mint","p":[300000,625000,0]},{"n":"Bunglon Sun Blood","p":[325000,650000,0]},{"n":"Champagne Gold","p":[165000,305000,445000]},{"n":"Coarse Silver","p":[0,135000,200000]},{"n":"Diamond Black","p":[135000,295000,475000]},{"n":"Dolphine Blue","p":[140000,225000,340000]},{"n":"Fine Silver","p":[0,140000,250000]},{"n":"Galaxy Tosca","p":[0,190000,295000]},{"n":"Golden Blue Ice","p":[165000,300000,420000]},{"n":"Golden Lilac","p":[140000,260000,390000]},{"n":"Golden Pink","p":[140000,260000,390000]},{"n":"Golden Sunkiss","p":[0,265000,400000]},{"n":"Golden Tosca","p":[0,265000,400000]},{"n":"Lemon Yellow","p":[125000,160000,0]},{"n":"Lime Green Yellow","p":[170000,315000,475000]},{"n":"Machine Grey","p":[180000,350000,535000]},{"n":"Magenta Pearl","p":[130000,245000,405000]},{"n":"Magic Blue","p":[185000,320000,425000]},{"n":"Magic Silver","p":[195000,330000,430000]},{"n":"Malachite Green","p":[175000,315000,500000]},{"n":"Millenium Jade","p":[130000,200000,325000]},{"n":"Millenium Rose","p":[0,169000,300000]},{"n":"Monster Light Burgundy","p":[175000,325000,560000]},{"n":"Moonlight Blue","p":[125000,210000,310000]},{"n":"Moonlight Green","p":[135000,240000,335000]},{"n":"Moonlight Orange","p":[135000,240000,335000]},{"n":"Moonlight Purple","p":[125000,210000,310000]},{"n":"Moonlight Red","p":[125000,210000,310000]},{"n":"Nardo Grey","p":[0,140000,250000]},{"n":"Orion Titanium Grey","p":[245000,430000,640000]},{"n":"Oval Gold","p":[195000,330000,430000]},{"n":"Oval Grey","p":[180000,315000,415000]},{"n":"Oval Orange","p":[195000,320000,435000]},{"n":"Oval Purple","p":[170000,315000,475000]},{"n":"Oval Red","p":[175000,310000,515000]},{"n":"Pastel Blue","p":[130000,140000,0]},{"n":"Pastel Brown","p":[120000,135000,0]},{"n":"Pastel Cream","p":[115000,130000,0]},{"n":"Queen Dark Olive","p":[175000,320000,485000]},{"n":"Queen Red","p":[155000,250000,345000]},{"n":"Red Ferrari","p":[125000,160000,0]},{"n":"Rose Gold","p":[190000,340000,485000]},{"n":"Sand Khaki HRV","p":[175000,350000,650000]},{"n":"Silver Chrome","p":[200000,405000,700000]},{"n":"Silver Lexus","p":[165000,305000,445000]},{"n":"Smoke White","p":[125000,160000,0]},{"n":"Soul Red Crystal","p":[185000,290000,435000]},{"n":"Spesial Effect Blue","p":[175000,315000,450000]},{"n":"Spesial Effect Gold","p":[0,270000,405000]},{"n":"Spesial Effect Green","p":[175000,315000,450000]},{"n":"Spesial Effect Orange","p":[0,270000,420000]},{"n":"Spesial Effect Pink","p":[175000,315000,450000]},{"n":"Spesial Effect Purple","p":[0,270000,405000]},{"n":"Super Black","p":[0,125000,185000]},{"n":"Super White","p":[0,125000,185000]},{"n":"Titanium Grey","p":[185000,335000,480000]},{"n":"Titanium Sonic","p":[180000,315000,455000]},{"n":"Verde Silver","p":[190000,340000,485000]},{"n":"White Sun","p":[115000,260000,355000]},{"n":"Zombie Black","p":[195000,375000,550000]},{"n":"Zombie Blush Green","p":[180000,320000,460000]},{"n":"Zombie Flower","p":[215000,400000,550000]},{"n":"Zombie Green","p":[175000,315000,500000]},{"n":"Zombie Red Ferrari","p":[170000,320000,490000]}];
+const DOY_UK=['100 ml','250 ml','500 ml'];
+let doyItems=[];
 const WNAMA={std:'warna standar',candy:'candy',chrome:'black/silver chrome'};
 const CNAMA={dp:'Dana Pelajar / Ekonomis',pr:'Premium'};
 const CBAHAN={dp:'Clear Belkote 4200',pr:'Clear Belkote 2100 HS'};
@@ -486,6 +507,7 @@ function hitung(){
     else{total+=vb[w];lines.push({n:`Velg ${vb.n} ${WNAMA[w]} (2 ban)`,v:vb[w]})}
     if($('vRuji').checked){total+=VELG_RUJI;lines.push({n:'Velg jari-jari (bongkar ruji)',v:VELG_RUJI,s:1})}
     if($('vRem').checked){total+=vb.rem;lines.push({n:'Remover velg',v:vb.rem,s:1})}}
+  for(const it of doyItems){const c=DOY[it.i],h=c.p[it.s]*it.q;total+=h;lines.push({n:`Cat mixing Doyeng ${c.n} ${DOY_UK[it.s]}`+(it.q>1?` × ${it.q}`:''),v:h})}
   const sub=total;let d=Math.min(digits($('disk').value),sub);
   let est='-';
   const fb=sel.fb&&sel.fb.on;
@@ -609,7 +631,17 @@ $('copy').addEventListener('click',async()=>{
   catch(err){$('txt').style.display='block';$('txt').focus();$('txt').select();$('msg').textContent='Salin otomatis tidak didukung di sini. Teks sudah dipilih, salin manual dari kotak di bawah.'}
   clearTimeout(flash.t);flash.t=setTimeout(()=>{$('msg').textContent=''},5000);
 });
-$('reset').addEventListener('click',()=>{sel={};motorRec=null;motorNama='';$('mBrand').value='';fillModels();mInfo();$('nama').value='';$('motor').value='';$('nopol').value='';$('nowa').value='';$('catatan').value='';$('dp').value='50';newNo();$('disk').value='';$('vRing').value='';$('vRem').checked=false;$('vRuji').checked=false;$('txt').style.display='none';all()});
+$('dWarna').innerHTML='<option value="">Pilih warna ('+DOY.length+' warna)</option>'+DOY.map((c,i)=>`<option value="${i}">${c.n}</option>`).join('');
+function doyUk(){const v=$('dWarna').value,u=$('dUk');if(v===''){u.innerHTML='<option value="">Pilih warna dulu</option>';u.disabled=true;$('dAdd').disabled=true;return}
+  const c=DOY[+v];u.innerHTML=c.p.map((p,s)=>`<option value="${s}"${p?'':' disabled'}>${DOY_UK[s]} · ${p?rp(p):'tidak tersedia'}</option>`).join('');
+  u.value=String(c.p.findIndex(p=>p>0));u.disabled=false;$('dAdd').disabled=false}
+function doyList(){$('dList').innerHTML=doyItems.map((it,k)=>{const c=DOY[it.i];return `<li><span><b>${c.n}</b> · ${DOY_UK[it.s]}${it.q>1?' × '+it.q:''}</span><span>${rp(c.p[it.s]*it.q)} <button type="button" data-dk="${k}" aria-label="Hapus">×</button></span></li>`}).join('')}
+$('dWarna').addEventListener('change',doyUk);
+$('dAdd').addEventListener('click',()=>{const i=+$('dWarna').value,sz=+$('dUk').value,q=Math.min(20,Math.max(1,parseInt($('dQty').value,10)||1));if(!DOY[i]||!DOY[i].p[sz])return;
+  const ex=doyItems.find(x=>x.i===i&&x.s===sz);if(ex)ex.q=Math.min(20,ex.q+q);else doyItems.push({i,s:sz,q});
+  $('dWarna').value='';$('dQty').value='1';doyUk();doyList();render();flash('Cat '+DOY[i].n+' '+DOY_UK[sz]+' ditambahkan')});
+$('dList').addEventListener('click',e=>{const b=e.target.closest('[data-dk]');if(!b)return;doyItems.splice(+b.dataset.dk,1);doyList();render()});
+$('reset').addEventListener('click',()=>{sel={};doyItems=[];doyList();$('dWarna').value='';doyUk();motorRec=null;motorNama='';$('mBrand').value='';fillModels();mInfo();$('nama').value='';$('motor').value='';$('nopol').value='';$('nowa').value='';$('catatan').value='';$('dp').value='50';newNo();$('disk').value='';$('vRing').value='';$('vRem').checked=false;$('vRuji').checked=false;$('txt').style.display='none';all()});
 newNo();all();
 }
 </script>
