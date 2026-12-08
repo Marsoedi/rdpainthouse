@@ -14,4 +14,5 @@ Kalkulator repaint mobil untuk sales (pilih merek/model → kategori otomatis �
 Database 387 model mobil (33 merek) dari Master_Klasifikasi_Mobil_RD_Paint_House_2026.xlsx (27 Nov 2026) tertanam di `mobil/index.html`; perubahan oleh Owner disimpan di HP masing-masing.
 
 Kalkulator mixing cat Belkote, AXT & Core Paint untuk teknisi (19 produk, rasio volume A:B:T, garis tuang gelas ukur, reducer sesuai suhu, timer flash-off & pot life; Core Paint Fast RU 2:1 memakai thinner tetap 15 ml per campuran sesuai setelan bengkel): `mixing/` → https://marsoedi.github.io/rdpainthouse/mixing/
+Foto kemasan per produk (WebP + URL sumber) disimpan di `mixing/assets/products/`, dihubungkan lewat ID produk di `products.json`; produk tanpa foto tampil sebagai placeholder.
 Panduan pemakaian untuk teknisi cat: `mixing/panduan/` → https://marsoedi.github.io/rdpainthouse/mixing/panduan/

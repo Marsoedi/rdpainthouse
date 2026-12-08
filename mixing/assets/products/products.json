@@ -1,0 +1,138 @@
+{
+  "_info": "Foto kemasan per ID produk kalkulator mixing. file = nama file WebP di folder ini (null = tampil placeholder). sumber = URL asal foto. terverifikasi = merek, kode, dan varian di label sudah dicocokkan.",
+  "products": {
+    "b2100": {
+      "produk": "Belkote PU 2K Clear Coat 2100 HS",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b3000": {
+      "produk": "Belkote PU 2K Clear Coat 3000",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b4100": {
+      "produk": "Belkote PU 2K Clear Coat 4100",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b4200": {
+      "produk": "Belkote PU 2K Clear Coat 4200",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b6300": {
+      "produk": "Belkote PU 2K Clear Coat 6300 HS Hybrid",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b8200g": {
+      "produk": "Belkote PU 2K Clear Coat 8200 Gloss",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b8200d": {
+      "produk": "Belkote PU 2K Clear Coat 8200 Doff",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b1kcl": {
+      "produk": "Belkote 1K Clear Lack",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "bephb": {
+      "produk": "Belkote Epoxy 2K Primer Surfacer (High Build)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "bpusf": {
+      "produk": "Belkote PU 2K Surfacer (Grey & White)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "b6061": {
+      "produk": "Belkote Epoxy Filler Surfacer (6061)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "bpcl": {
+      "produk": "Belkote PU 2K Primer Clear (Velg / Stainless / Galvanis)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "bacr": {
+      "produk": "Belkote 1K Acrylic Primer Surfacer (Grey / White)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "bnc": {
+      "produk": "Belkote NC Color",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "a210": {
+      "produk": "AXT MS Clear Coat 210",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "a410": {
+      "produk": "AXT MS Clear Coat 410",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "aep": {
+      "produk": "AXT EP Primer Surfacer",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "abc": {
+      "produk": "AXT 1K Basecoat PU (Solid / Metallic / Pearl)",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    },
+    "cpfru": {
+      "produk": "Core Paint Fast RU 2:1",
+      "file": null,
+      "sumber": null,
+      "terverifikasi": false,
+      "catatan": "Foto belum ada"
+    }
+  }
+}
